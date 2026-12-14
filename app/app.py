@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 APP_NAME = "readings"
-MESSAGE = "readings v1"            # меняется для демонстрации полного пути коммита
+MESSAGE = "readings v2"            # меняется для демонстрации полного пути коммита
 APP_VERSION = os.getenv("APP_VERSION", "dev")
 PORT = int(os.getenv("APP_PORT", "8124"))
 VARIANT = os.getenv("STU_VARIANT", "44")
