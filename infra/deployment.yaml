@@ -1,0 +1,78 @@
+# Deployment сервиса readings (вариант 44). За этим каталогом следит Argo CD.
+# Тег образа обновляет конвейер (.github/workflows/ci.yml) коммитом бота: тег = SHA коммита.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: readings
+  namespace: gitops44
+  labels:
+    app: readings
+    org.bstu.course: RSIOT
+    org.bstu.variant: "44"
+    org.bstu.slug: 230263-v44
+spec:
+  replicas: 3
+  revisionHistoryLimit: 3
+  progressDeadlineSeconds: 120   # плохой релиз быстрее становится Degraded
+  selector:
+    matchLabels:
+      app: readings
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app: readings
+        org.bstu.course: RSIOT
+        org.bstu.variant: "44"
+        org.bstu.slug: 230263-v44
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+      containers:
+        - name: readings
+          image: ghcr.io/eliz-ner/readings:bootstrap
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8124
+          envFrom:
+            - configMapRef:
+                name: readings-config      # создаёт OpenTofu (task_07/src/terraform)
+                optional: true
+          env:
+            - name: APP_PORT
+              value: "8124"
+            - name: STU_VARIANT
+              value: "44"
+            - name: STU_SLUG
+              value: 230263-v44
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 2
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
