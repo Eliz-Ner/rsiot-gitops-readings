@@ -36,7 +36,7 @@ spec:
         runAsGroup: 10001
       containers:
         - name: readings
-          image: ghcr.io/eliz-ner/readings:2b0686c9cc9e7afa709f44a9c19c9638f4d80b16
+          image: ghcr.io/eliz-ner/readings:3d87b6e8d0fcc037b52590eef9402a1fa5b26742
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
